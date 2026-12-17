@@ -10,10 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check if PR is from dev branch
+        env:
+          HEAD_REF: ${{ github.head_ref }}
         run: |
-          if [ "${{ github.head_ref }}" != "dev" ]; then
+          if [ "${HEAD_REF}" != "dev" ]; then
             echo "エラー: main ブランチへのPRは dev ブランチからのみ許可されています。"
-            echo "現在のPR元ブランチ: ${{ github.head_ref }}"
+            echo "現在のPR元ブランチ: ${HEAD_REF}"
             exit 1
           fi
           echo "OK: PRは dev ブランチからです。"

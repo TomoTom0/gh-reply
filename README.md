@@ -76,22 +76,21 @@ gh reply comment list 42
 
 ### Creating a Release
 
-To create a new release:
+`mise run release` is the official release path. Run it on the commit to release, with a clean working tree. It:
 
-1. Update the version in `Cargo.toml` and `manifest.yml`
-2. Create and push a version tag:
-   ```bash
-   git tag vX.Y.Z
-   git push origin vX.Y.Z
-   ```
-3. The GitHub Actions workflow will automatically:
-   - Build binaries for Linux, macOS (Intel/ARM), and Windows
-   - Create a GitHub release with all platform binaries attached
+1. Reads the version from `Cargo.toml` and creates an annotated tag `vX.Y.Z` at HEAD (an existing tag must already point at HEAD).
+2. Runs the test suite (`cargo test`).
+3. Pushes the tag to `origin`, only after the tests pass.
+4. Builds the linux-amd64 binary and creates the GitHub release for the tag with that asset attached, or updates the asset if the release already exists.
+
+The task needs `jq` and `gh`. It attaches the linux-amd64 asset only, because the release environment cannot cross-compile for darwin or Windows.
+
+Pushing a tag does not start any workflow. The `Release Binaries` and `Release` workflows run only when started manually (`workflow_dispatch`). `Release Binaries` builds binaries for Linux, macOS (Intel/ARM), and Windows and attaches them to a GitHub release.
 
 Publishing to npm
 -----------------
 
-To publish to npm from a release tag, create a tag like `v0.1.0` and push it. The GitHub Actions `Release` workflow will publish the package to npm when a tag matching `v*.*.*` is pushed. Ensure you have added `NPM_TOKEN` to the repository secrets for publishing.
+Publishing to npm is manual. Start the `Release` workflow from GitHub Actions (`workflow_dispatch`) and select the ref to publish. The workflow checks out that ref, installs and builds the package (`npm ci`, `npm run build`) and runs `npm publish --access public`. Add `NPM_TOKEN` to the repository secrets first: the workflow uses it to authenticate to npm.
 
 Contributing
 ------------
